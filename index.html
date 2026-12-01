@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DOC-FORGE // แปลง PDF เป็น Word · MACHINE v7.2</title>
+  <title>DOC-FORGE // แปลง PDF เป็น Word · MACHINE v7.5</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -685,7 +685,7 @@
       const lowerSmall = c.h < digH * 0.75 && c.w < digH * 0.45 && c.y0 > yTop + digH * 0.4;   // จุลภาค/จุดทศนิยม
       if (c.h < digH * 0.55 || lowerSmall) {
         const cy = (c.y0 + c.y1) / 2;
-        if (c.w > c.h * 1.6 && cy < yBot - digH * 0.25 && cy > yTop + digH * 0.25) { out += '-'; continue; }
+        if (c.w > c.h * 1.6 && c.w < digH * 1.3 && cy < yBot - digH * 0.18 && cy > yBot - digH * 0.85) { out += '-'; continue; }   // ขีด (๑-๒)
         if (c.y1 >= yBot - digH * 0.3) { out += c.h > c.w * 1.25 ? ',' : '.'; continue; }
         if (c.area < digH * digH * 0.04) continue;  // จุดรบกวนเล็ก ๆ
         return { numeric: false };                // วรรณยุกต์/สระลอย → เป็นข้อความ
@@ -762,12 +762,33 @@
       const tall = comps.filter(c => c.h >= maxH * 0.4);
       const medH = median(tall.map(c => c.h)) || maxH;
       const yTop = median(tall.map(c => c.y0)), yBot = median(tall.map(c => c.y1));
+      // ความกว้างตัวเลขหนึ่งตัวจากชิ้นที่ไม่กว้างผิดปกติ (เลขอารบิกแคบกว่าความสูงมาก: "00" ที่ติดกันกว้างแค่ ~1.2 เท่าของความสูง)
+      const expW = Math.max(2, median(comps.filter(c => c.h >= medH * 0.6 && c.w < c.h * 1.4).map(c => c.w)) || medH * 0.85);
+      // ชุดตัวเลขที่ใช้ในบรรทัด/เซลล์นี้ (นับจากตัวที่ขนาดปกติและอ่านได้มั่นใจ) — ใช้ตัดสินชิ้นกว้างที่กำกวม เช่น "00" กับ ๓
+      let nTh = 0, nAr = 0;
+      if (!SCRIPT) for (const c of comps) {
+        if (c.h < medH * 0.6 || c.w > expW * 1.55) continue;
+        const r = cls(gray, w, c, labMap);
+        if (r.label === 'X' || (NET ? r.conf < 0.8 : r.d >= 45)) continue;
+        if (/[๐-๙]/.test(r.label)) nTh++; else nAr++;
+      }
+      const arabicCtx = SCRIPT === 'ar' || (!SCRIPT && nAr > nTh);
       const seq = [];
       for (const c of comps) {
         if (c.h >= medH * 0.6) {
           let parts = [c];
-          if (c.w > medH * 1.5) {
-            const sp = splitWide(c, w, Math.max(2, Math.round(c.w / (medH * 0.85))), gray, labMap);
+          // แยกชิ้นที่ตัวเลขติดกัน: กว้างเกิน 1.5 เท่าความสูง (เกณฑ์เดิม) หรือกว้างเกินตัวเลขปกติ 1.55 เท่า (เช่น "00" อารบิกที่ติดกัน)
+          // กรณีหลังแยกเฉพาะเมื่อทั้งชิ้นไม่ใช่เลขไทยที่อ่านได้มั่นใจ — เลขไทยบางตัว (๖ ๙) กว้างโดยธรรมชาติ และในบรรทัดข้อความ
+          // ตัวอักษรไทยแคบ ๆ ทำให้ค่ากว้างเฉลี่ยต่ำ (เคยทำให้ ๒๕๖๙ กลายเป็น ๒๕๒๐๙)
+          let nSplit = 0;
+          if (c.w > medH * 1.5) nSplit = Math.max(2, Math.round(c.w / (medH * 0.85)));
+          else if (c.w > expW * 1.55) {
+            const r0 = cls(gray, w, c, labMap);
+            const thaiOk = !arabicCtx && r0.label !== 'X' && /[๐-๙]/.test(r0.label) && (NET ? r0.conf >= 0.8 : r0.d < 45);
+            if (!thaiOk) nSplit = Math.max(2, Math.min(3, Math.round(c.w / expW)));
+          }
+          if (nSplit) {
+            const sp = splitWide(c, w, nSplit, gray, labMap);
             const cl = sp.map(p => cls(gray, w, p, labMap));
             if (cl.every(r => r.label !== 'X' && (NET ? r.conf >= 0.7 : r.d < 50))) parts = sp; else { seq.push({ c, t: 'X' }); continue; }
           }
@@ -776,13 +797,15 @@
             const isDigit = r.label !== 'X' && (NET ? r.conf >= 0.7 : (r.conf >= 0.6 && r.d < 55));
             seq.push({ c: p, t: isDigit ? 'D' : 'X', label: r.label, conf: r.conf });
           }
+        } else if (c.w > c.h * 1.6 && c.w < medH * 1.3 && (c.y0 + c.y1) / 2 > yBot - medH * 0.85 && (c.y0 + c.y1) / 2 < yBot - medH * 0.18) {
+          seq.push({ c, t: 'M' });   // ขีดกลางระหว่างตัวเลข เช่น ชั้น ๑-๒ (ต้องเช็กก่อนจุด/จุลภาค ไม่งั้นขีดถูกอ่านเป็นจุด)
         } else if (c.y0 > yTop + (yBot - yTop) * 0.45 && c.y1 <= yBot + medH * 0.4 && c.w < medH * 0.5) {
           seq.push({ c, t: 'P', label: c.h > c.w * 1.25 ? ',' : '.' });   // จุลภาค / จุด
         } // ชิ้นเล็กอื่น ๆ = สระ/วรรณยุกต์ → ไม่ตัดชุดตัวเลข
       }
       seq.sort((a, b) => a.c.x0 - b.c.x0);
       const runs = [];
-      let cur = null, last = null;
+      let cur = null, last = null, dash = null;
       const flush = () => {
         if (cur && cur.digits) {
           cur.text = cur.text.replace(/[,.]+$/, '');
@@ -791,12 +814,23 @@
           cur.text = th ? cur.text.replace(/[0-9]/g, x => TH[+x]) : cur.text.replace(/[๐-๙]/g, x => String(TH.indexOf(x)));
           runs.push(cur);
         }
-        cur = null;
+        cur = null; dash = null;
       };
       for (const s of seq) {
         if (s.t === 'X') { flush(); last = null; continue; }
-        if (s.t === 'P') { if (cur) cur.text += s.label; continue; }   // ขอบขวาขยายเมื่อมีตัวเลขตามมาเท่านั้น
-        if (cur && last && s.c.x0 - last.c.x1 > medH * 1.2) flush();
+        if (s.t === 'M') {
+          // เก็บขีดไว้ก่อน ใส่ในชุดตัวเลขเมื่อมีตัวเลขตามมาติด ๆ เท่านั้น (เดิมขีดถูกข้าม ทำให้ ๑-๒ กลายเป็น ๑๒)
+          if (cur && last && !dash && s.c.x0 - last.c.x1 <= medH * 1.2) dash = s; else { flush(); last = null; }
+          continue;
+        }
+        if (s.t === 'P') { if (cur && !dash) cur.text += s.label; continue; }   // ขอบขวาขยายเมื่อมีตัวเลขตามมาเท่านั้น
+        if (dash) {
+          if (s.c.x0 - dash.c.x1 <= medH * 1.2) {
+            const sp = dash.c.x0 - last.c.x1 > medH * 0.45 && s.c.x0 - dash.c.x1 > medH * 0.45 ? ' ' : '';
+            cur.text = cur.text.replace(/[,.]+$/, '') + sp + '-' + sp;
+            dash = null;
+          } else flush();
+        } else if (cur && last && s.c.x0 - last.c.x1 > medH * 1.2) flush();
         if (!cur) cur = { text: '', x0: s.c.x0, x1: s.c.x1, conf: 1, digits: 0, xh: medH };
         cur.text += s.label; cur.x1 = s.c.x1; cur.conf = Math.min(cur.conf, s.conf); cur.digits++;
         last = s;
@@ -1151,7 +1185,8 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       const t = cleanOcrText(w.text);
       if (!t || (w.confidence != null && w.confidence < 15)) continue;
       if (isMarkOnly(t.replace(/\s/g, ''))) continue;                                   // สระ/วรรณยุกต์ลอย
-      if (t.replace(/\s/g, '').length <= 2 && w.confidence != null && w.confidence < 70) continue;  // เศษจากเส้น/จุดรบกวน
+      const shortDigit = /^[0-9๐-๙]{1,2}$/.test(t.replace(/\s/g, ''));   // เช่น เลขชั้น 1 2 3 ในตาราง
+      if (t.replace(/\s/g, '').length <= 2 && w.confidence != null && w.confidence < (shortDigit ? 30 : 70)) continue;  // เศษจากเส้น/จุดรบกวน
       const x0 = w.bbox.x0 / scale, x1 = w.bbox.x1 / scale, y0 = w.bbox.y0 / scale, y1 = w.bbox.y1 / scale;
       const lineH = w.lineH ? w.lineH / scale : (y1 - y0);
       const size = Math.max(6, Math.min(40, lineH * 0.78));
@@ -1166,6 +1201,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       const it = items[i];
       if (it.s.replace(/\s/g, '').length > 2) continue;
       if (medBh && it._bh < medBh * 0.5) { items.splice(i, 1); continue; }
+      if (/^[0-9๐-๙]{1,2}$/.test(it.s.replace(/\s/g, '')) && (!medBh || it._bh >= medBh * 0.6)) continue;   // ตัวเลขเดี่ยวสูงปกติ ไม่ใช่เศษ
       const near = items.some((o, j) => j !== i && Math.abs(o.base - it.base) < it.size * 2.5 &&
         o.x < it.x2 + it.size * 3 && o.x2 > it.x - it.size * 3);
       if (!near) items.splice(i, 1);
@@ -1179,31 +1215,38 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
   function detectRasterLines(imgData, width, height, minLenPx) {
     const d = imgData;
     const dark = new Uint8Array(width * height);
+    const lumA = new Uint8Array(width * height), hist = new Uint32Array(256);
     for (let i = 0, p = 0; i < width * height; i++, p += 4) {
-      const lum = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
-      dark[i] = lum < 170 ? 1 : 0;
+      const lum = (0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2]) | 0;
+      lumA[i] = lum; hist[lum]++;
     }
+    // เกณฑ์ "เข้ม" ปรับตามสีพื้นกระดาษ: เส้นตารางในภาพสแกนมักจางกว่าตัวหนังสือ (ค่าเดิมคงที่ 170 ทำให้เส้นขาดเป็นท่อน)
+    let acc = 0, bg = 255;
+    for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= width * height * 0.6) { bg = v; break; } }
+    const TH = Math.max(170, Math.min(205, bg - 45));
+    for (let i = 0; i < width * height; i++) dark[i] = lumA[i] < TH ? 1 : 0;
     // เส้นในภาพสแกนมักขาดเป็นช่วง ๆ → ยอมให้มีช่องว่างสั้น ๆ ภายในเส้นเดียวกัน
     const maxGap = Math.max(3, Math.round(minLenPx / 25));
     const hRaw = [], vRaw = [];
     for (let y = 0; y < height; y++) {
-      let start = -1, last = -1;
+      let start = -1, last = -1, cnt = 0;
       for (let x = 0; x <= width; x++) {
         const on = x < width && dark[y * width + x];
-        if (on) { if (start < 0) start = x; last = x; }
+        if (on) { if (start < 0) { start = x; cnt = 0; } last = x; cnt++; }
         else if (start >= 0 && (x === width || x - last > maxGap)) {
-          if (last - start + 1 >= minLenPx) hRaw.push({ y, x1: start, x2: last });
+          // เส้นจริงทึบเกือบตลอดความยาว ส่วนแถวตัวหนังสือมีช่องว่างระหว่างตัวอักษร
+          if (last - start + 1 >= minLenPx && cnt >= (last - start + 1) * 0.8) hRaw.push({ y, x1: start, x2: last });
           start = -1;
         }
       }
     }
     for (let x = 0; x < width; x++) {
-      let start = -1, last = -1;
+      let start = -1, last = -1, cnt = 0;
       for (let y = 0; y <= height; y++) {
         const on = y < height && dark[y * width + x];
-        if (on) { if (start < 0) start = y; last = y; }
+        if (on) { if (start < 0) { start = y; cnt = 0; } last = y; cnt++; }
         else if (start >= 0 && (y === height || y - last > maxGap)) {
-          if (last - start + 1 >= minLenPx) vRaw.push({ x, y1: start, y2: last });
+          if (last - start + 1 >= minLenPx && cnt >= (last - start + 1) * 0.8) vRaw.push({ x, y1: start, y2: last });
           start = -1;
         }
       }
@@ -1219,9 +1262,16 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       const m = mergeV.find(o => l.x - o.xMax <= 1 && l.y1 < o.y2 && l.y2 > o.y1);
       if (m) { m.xMax = l.x; m.n++; m.y1 = Math.min(m.y1, l.y1); m.y2 = Math.max(m.y2, l.y2); } else mergeV.push({ xMin: l.x, xMax: l.x, y1: l.y1, y2: l.y2, n: 1 });
     }
+    // แถวตัวหนังสือที่ทึบ (ตัวหนา) อาจผ่านเกณฑ์เป็น "เส้น" ได้: เส้นจริงด้านบนและด้านล่างโล่ง
+    // ส่วนแถวตัวหนังสือมีหมึกทั้งสองฝั่ง (หัว/หาง/สระของตัวอักษร) → ตัดทิ้ง
+    const inkH = (y, a, b) => { if (y < 0 || y >= height) return 0; let n = 0; for (let x = a; x <= b; x++) n += dark[y * width + x]; return n / (b - a + 1); };
+    const inkV = (x, a, b) => { if (x < 0 || x >= width) return 0; let n = 0; for (let y = a; y <= b; y++) n += dark[y * width + x]; return n / (b - a + 1); };
+    const off = Math.max(3, Math.round(minLenPx / 30));
+    const textH = m => Math.min(inkH(m.yMin - off, m.x1, m.x2), inkH(m.yMax + off, m.x1, m.x2)) > 0.3;
+    const textV = m => Math.min(inkV(m.xMin - off, m.y1, m.y2), inkV(m.xMax + off, m.y1, m.y2)) > 0.3;
     return {
-      hLines: mergeH.filter(m => m.n <= 12).map(m => ({ y: (m.yMin + m.yMax) / 2, x1: m.x1, x2: m.x2, w: m.n })),
-      vLines: mergeV.filter(m => m.n <= 12).map(m => ({ x: (m.xMin + m.xMax) / 2, y1: m.y1, y2: m.y2, w: m.n }))
+      hLines: mergeH.filter(m => m.n <= 12 && !textH(m)).map(m => ({ y: (m.yMin + m.yMax) / 2, x1: m.x1, x2: m.x2, w: m.n })),
+      vLines: mergeV.filter(m => m.n <= 12 && !textV(m)).map(m => ({ x: (m.xMin + m.xMax) / 2, y1: m.y1, y2: m.y2, w: m.n }))
     };
   }
 
@@ -2170,17 +2220,53 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
     /* ---------- ตัวช่วยเรนเดอร์ / OCR ---------- */
     function makeHooks(pdfDoc, ocrFont) {
       const cache = new Map();
+      const skew = new Map();   // หน้าสแกน → มุมเอียง (องศา) ที่หมุนกลับแล้ว
       let worker = null;
+      // ประมาณมุมเอียงของหน้าสแกนจากความคมของ projection profile แนวนอน (ลอง -3..3 องศา)
+      function estimateSkew(c) {
+        const w = c.width, h = c.height, step = Math.max(1, Math.round(Math.max(w, h) / 1200));
+        const d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+        const xs = [], ys = [];
+        for (let y = 0; y < h; y += step) for (let x = 0; x < w; x += step) {
+          const p = (y * w + x) * 4;
+          if (0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2] < 140) { xs.push(x); ys.push(y); }
+        }
+        if (xs.length < 200) return 0;
+        const cx = w / 2, cy = h / 2, off = Math.ceil(w / step) / 2 + 4;
+        const bins = new Float64Array(Math.ceil(h / step) + Math.ceil(w / step) + 8);
+        const score = deg => {
+          const a = deg * Math.PI / 180, sn = Math.sin(a), cs = Math.cos(a);
+          bins.fill(0);
+          for (let i = 0; i < xs.length; i++) bins[((-(xs[i] - cx) * sn + (ys[i] - cy) * cs + cy) / step + off) | 0]++;
+          let t = 0; for (let i = 0; i < bins.length; i++) t += bins[i] * bins[i]; return t;
+        };
+        let best = 0, bs = -1;
+        for (let k = -15; k <= 15; k++) { const v = score(k * 0.2); if (v > bs) { bs = v; best = k * 0.2; } }
+        const c0 = best;
+        for (let k = -8; k <= 8; k++) { const v = score(c0 + k * 0.025); if (v > bs) { bs = v; best = c0 + k * 0.025; } }
+        return Math.round(best * 1000) / 1000;
+      }
       async function render(pageNo, scale) {
         const key = pageNo + '@' + scale;
         if (cache.has(key)) return cache.get(key);
         const page = await pdfDoc.getPage(pageNo);
         const vp = page.getViewport({ scale });
-        const c = document.createElement('canvas');
+        let c = document.createElement('canvas');
         c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
         const ctx = c.getContext('2d', { willReadFrequently: true });
         ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
         await page.render({ canvasContext: ctx, viewport: vp }).promise;
+        // หน้าสแกนที่เอียงชัดเจน (≥ 0.3°): หมุนกลับให้ตรง — เอียงน้อยกว่านี้ไม่หมุน เพื่อไม่ให้ภาพเบลอจากการหมุน เส้นตารางจึงต่อเป็นเส้นเดียวและตรวจพบเป็นตารางได้
+        const ang = skew.get(pageNo) || 0;
+        if (Math.abs(ang) >= 0.3) {
+          const r = document.createElement('canvas'); r.width = c.width; r.height = c.height;
+          const rx = r.getContext('2d', { willReadFrequently: true });
+          rx.fillStyle = '#fff'; rx.fillRect(0, 0, r.width, r.height);
+          rx.translate(r.width / 2, r.height / 2); rx.rotate(-ang * Math.PI / 180);
+          rx.imageSmoothingQuality = 'high';
+          rx.drawImage(c, -c.width / 2, -c.height / 2);
+          c = r;
+        }
         if (cache.size > 4) cache.delete(cache.keys().next().value);
         cache.set(key, c);
         return c;
@@ -2234,7 +2320,16 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
           return { gray, w, h, scale: s };
         },
         async ocrPage(pageNo, o) {
-          const s = 3, c = await render(pageNo, s);
+          const s = 3;
+          let c = await render(pageNo, s);
+          if (!skew.has(pageNo)) {
+            const ang = estimateSkew(c);
+            skew.set(pageNo, ang);
+            if (Math.abs(ang) >= 0.3) {
+              for (const k of [...cache.keys()]) if (k.startsWith(pageNo + '@')) cache.delete(k);
+              c = await render(pageNo, s);
+            }
+          }
           const data = await recognize(c, 3);
           const words = wordsOf(data, 0, 0);
           let lines = { hLines: [], vLines: [] };
