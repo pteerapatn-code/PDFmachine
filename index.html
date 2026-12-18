@@ -212,6 +212,22 @@
       background: rgba(16, 185, 129, 0.12);
       box-shadow: inset 3px 0 0 var(--ok);
     }
+    .pm-seg-btn {
+      transition: all 0.18s ease;
+      border: 1px solid #1e2d44;
+      background: rgba(6, 10, 18, 0.9);
+      color: #94a3b8;
+    }
+    .pm-seg-btn:hover {
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    .pm-seg-btn.pm-seg-active {
+      background: rgba(0, 229, 255, 0.14);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.18);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row selection:bg-cyan-400 selection:text-slate-950">
@@ -2548,11 +2564,11 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
 
           <button id="pmBtnPickFolder" type="button"
             class="px-4 py-2.5 rounded-xl font-mech font-bold text-xs sm:text-sm bg-gradient-to-r from-cyan-400 to-sky-400 hover:from-cyan-300 hover:to-sky-300 text-slate-950 shadow-[0_0_16px_rgba(0,229,255,0.22)] transition flex items-center gap-2">
-            <span>📁 เลือกโฟลเดอร์ไฟล์ PDF ทั้งหมด</span>
+            <span>📁 นำเข้าทั้งโฟลเดอร์</span>
           </button>
           <button id="pmBtnClearFiles" type="button"
             class="px-3 py-2.5 rounded-xl font-mech text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">
-            ↺ ล้างรายการไฟล์
+            ↺ ล้างไฟล์นำเข้า
           </button>
         </div>
       </div>
@@ -2565,9 +2581,9 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
           placeholder="คั่นด้วยจุลภาค เช่น ประกาศ, คำสั่ง" />
         <button id="pmBtnReclassify" type="button"
           class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-500/40 transition">
-          ⇄ คัดแยกใหม่ตามคำค้น
+          ⇄ คัดแยกฝั่งใหม่
         </button>
-        <span class="text-[11px] text-slate-500">ไฟล์ที่มีคำเหล่านี้จะถูกจัดไปฝั่งประกาศ ส่วนไฟล์ที่เหลือจะอยู่ฝั่งบัญชี (กดปุ่มย้ายฝั่งเองได้ทุกไฟล์)</span>
+        <span class="text-[11px] text-slate-500">ไฟล์ที่มีคำเหล่านี้จะอยู่ฝั่งประกาศ ส่วนที่เหลืออยู่ฝั่งบัญชี (กดปุ่มย้ายฝั่งเองได้ทุกไฟล์)</span>
       </div>
 
       <!-- ข้อความแจ้งสถานะการนำเข้าไฟล์ -->
@@ -2586,8 +2602,8 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
             <span id="pmAnnCount" class="mono text-[11px] px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-cyan-300">0</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button id="pmBtnAddAnnFolder" type="button" class="px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">📁 โฟลเดอร์ประกาศ</button>
-            <button id="pmBtnAddAnn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 transition">+ เพิ่มไฟล์</button>
+            <button id="pmBtnAddAnnFolder" type="button" class="px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">📁 เลือกโฟลเดอร์</button>
+            <button id="pmBtnAddAnn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 transition">+ เพิ่มไฟล์ประกาศ</button>
           </div>
         </div>
 
@@ -2611,16 +2627,16 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
             <span id="pmAccCount" class="mono text-[11px] px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-emerald-300">0</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button id="pmBtnAddAccFolder" type="button" class="px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">📁 โฟลเดอร์บัญชี</button>
-            <button id="pmBtnAddAcc" type="button" class="px-2.5 py-1 rounded-lg text-[11px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 transition">+ เพิ่มไฟล์</button>
+            <button id="pmBtnAddAccFolder" type="button" class="px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">📁 เลือกโฟลเดอร์</button>
+            <button id="pmBtnAddAcc" type="button" class="px-2.5 py-1 rounded-lg text-[11px] bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 transition">+ เพิ่มไฟล์บัญชี</button>
           </div>
         </div>
 
         <div class="flex items-center gap-2">
           <input id="pmAccSearch" type="search" placeholder="🔍 ค้นหา/กรองชื่อไฟล์บัญชี..."
             class="flex-1 bg-slate-950 border border-slate-700/90 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
-          <button id="pmBtnAccSelectAll" type="button" class="px-2.5 py-2 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 whitespace-nowrap transition">เลือกทั้งหมด</button>
-          <button id="pmBtnAccUnselectAll" type="button" class="px-2.5 py-2 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-700 whitespace-nowrap transition">ล้างที่เลือก</button>
+          <button id="pmBtnAccSelectAll" type="button" class="px-2.5 py-2 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 whitespace-nowrap transition">✓ เลือกทั้งหมด</button>
+          <button id="pmBtnAccUnselectAll" type="button" class="px-2.5 py-2 rounded-lg text-[11px] bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-700 whitespace-nowrap transition">✕ ไม่เลือก</button>
         </div>
 
         <div id="pmAccList" class="h-[320px] overflow-y-auto space-y-1.5 pr-1">
@@ -2644,7 +2660,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       </div>
       <button id="pmBtnAddMapping" type="button" disabled
         class="px-5 py-2.5 rounded-xl font-mech font-bold text-xs sm:text-sm bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_0_16px_rgba(245,158,11,0.25)] disabled:bg-slate-800 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed transition">
-        + เพิ่มรายการจับคู่เข้าคิว
+        + เพิ่มคู่ลงคิว
       </button>
     </div>
 
@@ -2654,31 +2670,32 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       <!-- ตารางคิวจับคู่ (2 คอลัมน์) -->
       <div class="xl:col-span-2 mech-panel rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <h3 class="font-mech font-bold text-sm text-white">รายการจับคู่ที่รอรวมไฟล์</h3>
             <span id="pmQueueCountBadge" class="mono text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300">0 ชุด</span>
+            <span id="pmNameModeBadge" class="mono text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300">ชื่อไฟล์เดิม</span>
             <span id="pmDupWarnBadge" class="hidden mono text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-300">พบชื่อไฟล์ซ้ำในคิว</span>
           </div>
           <button id="pmBtnClearQueue" type="button" class="px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-700 transition">
-            🗑 ล้างคิวทั้งหมด
+            🗑 ล้างคิว
           </button>
         </div>
 
-        <div class="overflow-x-auto max-h-[360px] overflow-y-auto border border-slate-800 rounded-xl bg-slate-950/70">
+        <div class="overflow-x-auto max-h-[380px] overflow-y-auto border border-slate-800 rounded-xl bg-slate-950/70">
           <table class="w-full text-left text-xs border-collapse">
             <thead class="sticky top-0 bg-slate-900/95 text-slate-400 border-b border-slate-800 z-10">
               <tr>
                 <th class="py-2.5 px-3 w-10 mono">#</th>
                 <th class="py-2.5 px-3">ไฟล์ประกาศ (ส่วนหน้า)</th>
                 <th class="py-2.5 px-3">ไฟล์บัญชี (ส่วนต่อท้าย)</th>
-                <th class="py-2.5 px-3">ชื่อไฟล์ผลลัพธ์</th>
+                <th class="py-2.5 px-3">ชื่อไฟล์ผลลัพธ์จริง</th>
                 <th class="py-2.5 px-3 text-right w-28">จัดการ</th>
               </tr>
             </thead>
             <tbody id="pmQueueBody" class="divide-y divide-slate-800/70">
               <tr>
                 <td colspan="5" class="py-10 text-center text-slate-500">
-                  ยังไม่มีรายการจับคู่ — เลือกไฟล์ประกาศ 1 ไฟล์ + ไฟล์บัญชีอย่างน้อย 1 ไฟล์ แล้วกด "เพิ่มรายการจับคู่เข้าคิว"
+                  ยังไม่มีรายการจับคู่ — เลือกไฟล์ประกาศ 1 ไฟล์ + ไฟล์บัญชีอย่างน้อย 1 ไฟล์ แล้วกด "+ เพิ่มคู่ลงคิว"
                 </td>
               </tr>
             </tbody>
@@ -2690,8 +2707,28 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       <div class="mech-panel mech-corner rounded-2xl p-4 flex flex-col justify-between space-y-4">
         <div class="space-y-4 text-xs">
           <div class="border-b border-slate-800 pb-2 flex items-center justify-between">
-            <span class="font-mech font-bold text-cyan-300 uppercase tracking-wider">▸ ปลายทางและการบันทึก</span>
+            <span class="font-mech font-bold text-cyan-300 uppercase tracking-wider">▸ ตั้งชื่อไฟล์และปลายทาง</span>
             <span class="mono text-[10px] text-slate-500">SAFE-OUT</span>
+          </div>
+
+          <!-- ทางเลือกรูปแบบชื่อไฟล์ผลลัพธ์ (ชื่อเดิม / ไม่มีวรรค) -->
+          <div class="space-y-2">
+            <span class="block text-[11px] text-slate-400">รูปแบบชื่อไฟล์ผลลัพธ์</span>
+            <div class="grid grid-cols-2 gap-2" role="group" aria-label="เลือกรูปแบบชื่อไฟล์ผลลัพธ์">
+              <button id="pmNameOriginalBtn" type="button" aria-pressed="true"
+                class="pm-seg-btn pm-seg-active rounded-xl px-2.5 py-2 text-left">
+                <div class="font-mech font-bold text-xs leading-tight">ชื่อไฟล์เดิม</div>
+                <div class="text-[10px] opacity-75 mt-0.5">คงเว้นวรรคตามบัญชี</div>
+              </button>
+              <button id="pmNameNoSpaceBtn" type="button" aria-pressed="false"
+                class="pm-seg-btn rounded-xl px-2.5 py-2 text-left">
+                <div class="font-mech font-bold text-xs leading-tight">ตัดช่องว่าง (ไม่มีวรรค)</div>
+                <div class="text-[10px] opacity-75 mt-0.5">ลบเว้นวรรคทั้งหมด</div>
+              </button>
+            </div>
+            <div id="pmNamePreviewBox" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800/90 text-[11px] text-slate-400 truncate">
+              ตัวอย่าง: <span class="mono text-cyan-200">บัญชี รายการ 01.pdf</span>
+            </div>
           </div>
 
           <!-- รูปแบบการบันทึก -->
@@ -2707,7 +2744,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
           <div id="pmOutputFolderBox" class="space-y-2">
             <button id="pmBtnPickOutput" type="button"
               class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-cyan-200 border border-cyan-500/40 font-medium transition flex items-center justify-center gap-2">
-              <span>📂 เลือกโฟลเดอร์ปลายทาง (Output Folder)</span>
+              <span>📂 เลือกโฟลเดอร์ปลายทาง</span>
             </button>
             <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
               <span class="text-[11px] text-slate-500 shrink-0">โฟลเดอร์ที่เลือก:</span>
@@ -2720,17 +2757,17 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
 
           <!-- นโยบายจัดการชื่อไฟล์ซ้ำ (ห้ามเขียนทับต้นฉบับ) -->
           <div class="space-y-1.5">
-            <label for="pmConflictPolicy" class="block text-[11px] text-slate-400">วิธีจัดการเมื่อพบชื่อไฟล์ซ้ำ (ป้องกันเขียนทับไฟล์เดิม 100%)</label>
+            <label for="pmConflictPolicy" class="block text-[11px] text-slate-400">เมื่อพบชื่อไฟล์ซ้ำ (ป้องกันเขียนทับไฟล์เดิม 100%)</label>
             <select id="pmConflictPolicy" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
-              <option value="rename">เติมเลขต่อท้ายอัตโนมัติ เช่น ชื่อไฟล์ (1).pdf</option>
-              <option value="prompt">แจ้งเตือนรายชื่อไฟล์ซ้ำก่อนบันทึก (เลือกเติมเลขหรือข้ามได้)</option>
+              <option value="rename">เติมเลขต่อท้ายอัตโนมัติ (เช่น ชื่อไฟล์(1).pdf)</option>
+              <option value="prompt">แจ้งเตือนก่อนบันทึก (เลือกเติมเลขหรือข้ามได้)</option>
             </select>
           </div>
         </div>
 
         <button id="pmBtnStartMerge" type="button" disabled
           class="w-full py-3.5 px-4 rounded-xl font-mech font-bold text-sm tracking-wider uppercase bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.28)] disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed transition">
-          ▶ เริ่มรวมไฟล์ PDF ตามรายการจับคู่
+          ▶ เริ่มรวมไฟล์ PDF
         </button>
       </div>
     </div>
@@ -2847,6 +2884,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       lastAccClickedId: null,
       queue: [],           // [{ id, annId, accId, annFile, accFile, annName, accName, outputName }]
       editingQueueId: null,
+      filenameMode: 'original', // 'original' | 'nospace'
       outputDirHandle: null,
       isMerging: false
     };
@@ -2872,10 +2910,18 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       return /\.pdf$/i.test(cleaned) ? cleaned : `${cleaned}.pdf`;
     };
 
-    const appendNumSuffix = (filename, num) => {
+    const resolveOutputName = (rawName, mode = state.filenameMode) => {
+      const base = ensurePdfExt(rawName);
+      if (mode !== 'nospace') return base;
+      const noSpace = base.replace(/\s+/g, '');
+      return noSpace === '.pdf' ? 'merged.pdf' : ensurePdfExt(noSpace);
+    };
+
+    const appendNumSuffix = (filename, num, mode = state.filenameMode) => {
+      const sep = mode === 'nospace' ? '' : ' ';
       const dot = filename.lastIndexOf('.');
-      if (dot > 0) return `${filename.slice(0, dot)} (${num})${filename.slice(dot)}`;
-      return `${filename} (${num})`;
+      if (dot > 0) return `${filename.slice(0, dot)}${sep}(${num})${filename.slice(dot)}`;
+      return `${filename}${sep}(${num})`;
     };
 
     const getKeywords = () => {
@@ -2902,6 +2948,48 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       if (noticeTimer) clearTimeout(noticeTimer);
       noticeTimer = setTimeout(() => el.classList.add('hidden'), 6000);
     }
+
+    // =========================================================================
+    // 2.5 ระบบสลับรูปแบบชื่อไฟล์ (ชื่อไฟล์เดิม / ตัดช่องว่างออก)
+    // =========================================================================
+    function updateFilenameModeUI() {
+      const isNoSpace = state.filenameMode === 'nospace';
+      $('pmNameOriginalBtn').classList.toggle('pm-seg-active', !isNoSpace);
+      $('pmNameNoSpaceBtn').classList.toggle('pm-seg-active', isNoSpace);
+      $('pmNameOriginalBtn').setAttribute('aria-pressed', String(!isNoSpace));
+      $('pmNameNoSpaceBtn').setAttribute('aria-pressed', String(isNoSpace));
+
+      const badge = $('pmNameModeBadge');
+      if (isNoSpace) {
+        badge.textContent = 'ตัดช่องว่าง (ไม่มีวรรค)';
+        badge.className = 'mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300';
+      } else {
+        badge.textContent = 'ชื่อไฟล์เดิม';
+        badge.className = 'mono text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300';
+      }
+
+      // ตัวอย่างชื่อไฟล์แบบเรียลไทม์ (ใช้ไฟล์แรกในคิว หรือชื่อตัวอย่างถ้าคิวยังว่าง)
+      const sampleSrc = state.queue.length
+        ? state.queue[0].outputName
+        : 'บัญชี รายการ 01.pdf';
+      const sampleOut = resolveOutputName(sampleSrc);
+      const previewEl = $('pmNamePreviewBox');
+      if (isNoSpace) {
+        previewEl.innerHTML = `ตัวอย่าง: <span class="mono text-slate-500">${esc(ensurePdfExt(sampleSrc))}</span> → <span class="mono text-emerald-300 font-semibold">${esc(sampleOut)}</span>`;
+      } else {
+        previewEl.innerHTML = `ตัวอย่าง: <span class="mono text-cyan-200">${esc(sampleOut)}</span>`;
+      }
+    }
+
+    function setFilenameMode(mode) {
+      if (state.filenameMode === mode) return;
+      state.filenameMode = mode;
+      updateFilenameModeUI();
+      renderQueue();
+    }
+
+    $('pmNameOriginalBtn').addEventListener('click', () => setFilenameMode('original'));
+    $('pmNameNoSpaceBtn').addEventListener('click', () => setFilenameMode('nospace'));
 
     // =========================================================================
     // 3. การนำเข้าไฟล์ PDF (โฟลเดอร์รวม / แยกกลุ่ม / ลากวาง)
@@ -3056,7 +3144,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
                 </div>
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-move-id="${f.id}" title="ย้ายไปฝั่งบัญชี" class="px-1.5 py-1 rounded text-[10px] bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-emerald-300 border border-slate-700">→ บัญชี</button>
+                <button type="button" data-move-id="${f.id}" title="ย้ายไปฝั่งบัญชี" class="px-1.5 py-1 rounded text-[10px] bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-emerald-300 border border-slate-700">ย้าย → บัญชี</button>
                 <button type="button" data-del-file="${f.id}" title="นำออกจากรายการ" class="px-1.5 py-1 rounded text-[10px] bg-slate-900 hover:bg-rose-950 text-slate-500 hover:text-rose-300 border border-slate-800">&times;</button>
               </div>
             </div>`;
@@ -3114,8 +3202,8 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       $('pmSelAccPreview').textContent = `${accCount} ไฟล์`;
       $('pmBtnAddMapping').disabled = !(annObj && accCount > 0);
       $('pmBtnAddMapping').textContent = (annObj && accCount > 0)
-        ? `+ เพิ่มเข้าคิวจับคู่ (${accCount} ชุด)`
-        : '+ เพิ่มรายการจับคู่เข้าคิว';
+        ? `+ เพิ่มเข้าคิว (${accCount} ชุด)`
+        : '+ เพิ่มคู่ลงคิว';
     }
 
     // Event delegation ฝั่งประกาศ
@@ -3230,8 +3318,8 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
     function getQueueDuplicateSet() {
       const counts = new Map();
       for (const q of state.queue) {
-        const k = q.outputName.toLowerCase();
-        counts.set(k, (counts.get(k) || 0) + 1);
+        const eff = resolveOutputName(q.outputName).toLowerCase();
+        counts.set(eff, (counts.get(eff) || 0) + 1);
       }
       const dups = new Set();
       for (const [k, c] of counts.entries()) if (c > 1) dups.add(k);
@@ -3247,12 +3335,19 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       $('pmDupWarnBadge').classList.toggle('hidden', dups.size === 0);
       tabMergeCount.textContent = count;
       tabMergeCount.classList.toggle('hidden', count === 0);
-      $('pmBtnStartMerge').disabled = count === 0 || state.isMerging;
+
+      const startBtn = $('pmBtnStartMerge');
+      startBtn.disabled = count === 0 || state.isMerging;
+      startBtn.textContent = count > 0
+        ? `▶ เริ่มรวมไฟล์ PDF (${count} ชุด)`
+        : '▶ เริ่มรวมไฟล์ PDF';
+
+      updateFilenameModeUI();
 
       if (!count) {
         tbody.innerHTML = `<tr>
           <td colspan="5" class="py-10 text-center text-slate-500">
-            ยังไม่มีรายการจับคู่ — เลือกไฟล์ประกาศ 1 ไฟล์ + ไฟล์บัญชีอย่างน้อย 1 ไฟล์ แล้วกด "เพิ่มรายการจับคู่เข้าคิว"
+            ยังไม่มีรายการจับคู่ — เลือกไฟล์ประกาศ 1 ไฟล์ + ไฟล์บัญชีอย่างน้อย 1 ไฟล์ แล้วกด "+ เพิ่มคู่ลงคิว"
           </td>
         </tr>`;
         return;
@@ -3262,7 +3357,8 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       const accOptions = state.files.filter((f) => f.side === 'acc');
 
       tbody.innerHTML = state.queue.map((item, idx) => {
-        const isDup = dups.has(item.outputName.toLowerCase());
+        const effectiveOut = resolveOutputName(item.outputName);
+        const isDup = dups.has(effectiveOut.toLowerCase());
 
         if (state.editingQueueId === item.id) {
           const annOptsHtml = [
@@ -3301,7 +3397,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
             <td class="py-2.5 px-3 text-emerald-200 max-w-[200px] truncate" title="${esc(item.accName)}">${esc(item.accName)}</td>
             <td class="py-2.5 px-3 max-w-[220px]">
               <div class="flex items-center gap-1.5">
-                <span class="mono text-[11px] text-white truncate" title="${esc(item.outputName)}">${esc(item.outputName)}</span>
+                <span class="mono text-[11px] text-white truncate" title="${esc(effectiveOut)}">${esc(effectiveOut)}</span>
                 ${isDup ? '<span class="mono text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-300 shrink-0">ซ้ำในคิว</span>' : ''}
               </div>
             </td>
@@ -3396,6 +3492,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
         state.outputDirHandle = handle;
         $('pmOutputFolderLabel').textContent = handle.name;
         $('pmOutputFolderLabel').className = 'mono text-[11px] text-emerald-300 font-bold truncate';
+        $('pmBtnPickOutput').innerHTML = '<span>📂 เปลี่ยนโฟลเดอร์ปลายทาง</span>';
         $('pmFsApiNotice').classList.add('hidden');
         return true;
       } catch (err) {
@@ -3513,10 +3610,11 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
         ? await collectExistingNames(state.outputDirHandle)
         : new Set();
 
+      const activeFilenameMode = state.filenameMode;
       const conflicts = [];
       const seenInQueue = new Set();
       for (const q of state.queue) {
-        const baseName = ensurePdfExt(q.outputName);
+        const baseName = resolveOutputName(q.outputName, activeFilenameMode);
         const low = baseName.toLowerCase();
         const hitDir = existingInDir.has(low);
         const hitQueue = seenInQueue.has(low);
@@ -3563,7 +3661,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
 
       for (let i = 0; i < total; i++) {
         const item = state.queue[i];
-        const baseName = ensurePdfExt(item.outputName);
+        const baseName = resolveOutputName(item.outputName, activeFilenameMode);
         const pct = Math.round((i / total) * 100);
         $('pmProgressPct').textContent = `${pct}%`;
         $('pmProgressBar').style.width = `${pct}%`;
@@ -3584,13 +3682,13 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
               continue;
             }
             let counter = 1;
-            let candidate = appendNumSuffix(baseName, counter);
+            let candidate = appendNumSuffix(baseName, counter, activeFilenameMode);
             while (
               usedNamesInRun.has(candidate.toLowerCase())
               || (outputMode === 'folder' && await fileExistsSafe(state.outputDirHandle, candidate, existingInDir))
             ) {
               counter++;
-              candidate = appendNumSuffix(baseName, counter);
+              candidate = appendNumSuffix(baseName, counter, activeFilenameMode);
             }
             finalName = candidate;
             wasRenamed = true;
@@ -3665,7 +3763,9 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
           const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
-          a.download = `รวมไฟล์_ประกาศ_บัญชี_${stamp}.zip`;
+          a.download = activeFilenameMode === 'nospace'
+            ? `รวมไฟล์ประกาศบัญชี_${stamp}.zip`
+            : `รวมไฟล์ ประกาศ บัญชี_${stamp}.zip`;
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -3689,6 +3789,9 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       state.isMerging = false;
       $('pmBtnStartMerge').disabled = state.queue.length === 0;
     });
+
+    // ตั้งค่าเริ่มต้นให้ตัวอย่างชื่อไฟล์แสดงผลทันที
+    updateFilenameModeUI();
   })();
   </script>
 </body>
