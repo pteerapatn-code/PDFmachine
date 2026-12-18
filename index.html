@@ -230,6 +230,18 @@
       color: #ffffff;
       box-shadow: 0 0 12px rgba(0, 229, 255, 0.15);
     }
+
+    /* ===== CUSTOM THAI POPUP & TOAST NOTIFICATIONS ===== */
+    @keyframes dfPopIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes dfToastIn {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .df-pop-animate { animation: dfPopIn 0.18s ease-out; }
+    .df-toast-animate { animation: dfToastIn 0.22s ease-out; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row selection:bg-cyan-400 selection:text-slate-950">
@@ -2263,7 +2275,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
     input.addEventListener('change', e => { const f = e.target.files; if (f && f.length) setFile(f[0]); });
 
     function setFile(file) {
-      if (!/\.pdf$/i.test(file.name || '') && file.type !== 'application/pdf') { alert('กรุณาเลือกไฟล์นามสกุล .pdf'); return; }
+      if (!/\.pdf$/i.test(file.name || '') && file.type !== 'application/pdf') { if (window.dfShowPopup) { window.dfShowPopup({ type: 'warn', title: 'ไม่สามารถเปิดไฟล์นี้ได้', message: 'กรุณาเลือกเฉพาะไฟล์เอกสาร PDF (.pdf) เท่านั้นครับ', okText: 'รับทราบ' }); } else { alert('กรุณาเลือกเฉพาะไฟล์เอกสาร PDF (.pdf) เท่านั้นครับ'); } return; }
       pdfFile = file;
       $('pdfName').textContent = file.name;
       $('pdfMeta').textContent = `${(file.size / 1024).toFixed(1)} KB · READY FOR EXTRACTION`;
@@ -2468,7 +2480,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
         console.error(err);
         setProg(0, 'แปลงไม่สำเร็จ: ' + (err && err.message ? err.message : err));
         setMachineState('loaded');
-        alert('แปลงไม่สำเร็จ: ' + (err && err.message ? err.message : err) + '\nถ้าไฟล์ติดรหัสผ่าน ให้ปลดรหัสก่อนแล้วลองใหม่');
+        if (window.dfShowPopup) { const reason = window.dfTranslateError ? window.dfTranslateError(err) : 'เกิดข้อผิดพลาดระหว่างอ่านไฟล์ PDF'; window.dfShowPopup({ type: 'error', title: 'ไม่สามารถแปลงไฟล์เป็น Word ได้', message: reason, hint: 'คำแนะนำ: หากไฟล์ PDF ติดรหัสผ่านหรือถูกล็อกไว้ กรุณาปลดรหัสผ่านก่อนแล้วลองใหม่อีกครั้ง', okText: 'ตกลง' }); } else { alert('ไม่สามารถแปลงไฟล์ได้ กรุณาตรวจสอบว่าไฟล์ไม่เสียหายและไม่ติดรหัสผ่าน'); }
       } finally {
         if (hooks) await hooks.done();
         $('btnRun').disabled = !pdfFile;
@@ -2547,7 +2559,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
   <!-- ====================================================================== -->
   <section id="pmWorkspace" class="hidden w-full min-w-0 flex-1 p-4 lg:p-6 max-w-[1600px] mx-auto space-y-4">
 
-    <!-- แถบนำทาง 3 ขั้นตอน (WORKFLOW STEPPER) -->
+    <!-- แถบนำทาง 3 ขั้นตอน -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
       <button id="pmStep1Pill" type="button" class="pm-step-pill pm-step-current rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-left">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -2557,7 +2569,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
             <div id="pmStep1Sub" class="text-[10px] opacity-75 truncate">เลือกโฟลเดอร์หรือลากไฟล์มาวาง</div>
           </div>
         </div>
-        <span class="mono text-[10px] opacity-60 shrink-0">STEP 1</span>
+        <span class="text-[10px] opacity-70 shrink-0">ขั้นที่ 1</span>
       </button>
 
       <button id="pmStep2Pill" type="button" class="pm-step-pill rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-left">
@@ -2568,7 +2580,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
             <div id="pmStep2Sub" class="text-[10px] opacity-75 truncate">เลือก 1 ประกาศ จับคู่ได้หลายบัญชี</div>
           </div>
         </div>
-        <span class="mono text-[10px] opacity-60 shrink-0">STEP 2</span>
+        <span class="text-[10px] opacity-70 shrink-0">ขั้นที่ 2</span>
       </button>
 
       <button id="pmStep3Pill" type="button" class="pm-step-pill rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-left">
@@ -2579,7 +2591,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
             <div id="pmStep3Sub" class="text-[10px] opacity-75 truncate">ตรวจชื่อปลายทางแล้วกดเริ่มรวม</div>
           </div>
         </div>
-        <span class="mono text-[10px] opacity-60 shrink-0">STEP 3</span>
+        <span class="text-[10px] opacity-70 shrink-0">ขั้นที่ 3</span>
       </button>
     </div>
 
@@ -2589,7 +2601,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
     <div id="pmStep1Card" class="mech-panel mech-corner rounded-2xl p-4 lg:p-5 space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div class="min-w-0">
-          <div class="mono text-[10px] tracking-widest text-amber-400 uppercase font-semibold">STEP 01 // INPUT &amp; AUTO-CLASSIFY</div>
+          <div class="text-[11px] tracking-wide text-amber-400 font-semibold">ขั้นที่ 1 · นำเข้าและคัดแยกไฟล์อัตโนมัติ</div>
           <h2 class="font-mech text-lg lg:text-xl font-bold text-white mt-0.5">รวมไฟล์ PDF (ประกาศ + บัญชี)</h2>
           <p class="text-xs text-slate-400 mt-0.5">นำหน้าทั้งหมดของประกาศขึ้นก่อน ต่อท้ายด้วยบัญชี · ใช้ชื่อไฟล์บัญชีเดิมและไม่เขียนทับต้นฉบับ</p>
         </div>
@@ -2613,7 +2625,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
         </div>
       </div>
 
-      <!-- แถบตั้งค่าคำคัดแยกอัตโนมัติ (แบบกะทัดรัด) -->
+      <!-- แถบตั้งค่าคำคัดแยกอัตโนมัติ -->
       <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-800/80 text-xs">
         <span class="text-slate-400 font-medium">คำคัดแยกฝั่ง "ประกาศ" อัตโนมัติ:</span>
         <input id="pmKeywordInput" type="text" value="ประกาศ"
@@ -2640,7 +2652,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
         <div id="pmAnnDropZone" class="mech-panel rounded-2xl p-4 flex flex-col space-y-3 border border-slate-800">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="mono text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-bold">ประกาศ</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-bold">ประกาศ</span>
               <h3 class="font-mech font-bold text-sm text-white">เลือก 1 ไฟล์ประกาศ</h3>
               <span id="pmAnnCount" class="mono text-[11px] px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-cyan-300">0</span>
             </div>
@@ -2665,7 +2677,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
         <div id="pmAccDropZone" class="mech-panel rounded-2xl p-4 flex flex-col space-y-3 border border-slate-800">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-bold">บัญชี</span>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-bold">บัญชี</span>
               <h3 class="font-mech font-bold text-sm text-white">เลือกไฟล์บัญชี (หลายไฟล์ได้)</h3>
               <span id="pmAccCount" class="mono text-[11px] px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-emerald-300">0</span>
             </div>
@@ -2698,7 +2710,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       <!-- แถบยืนยันการจับคู่ + ปุ่มจับคู่ด่วน 1 คลิก -->
       <div class="mech-panel rounded-xl p-3.5 border border-cyan-500/35 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2 text-xs min-w-0">
-          <span class="mono text-[10px] text-cyan-400 uppercase font-bold">STEP 02:</span>
+          <span class="text-[11px] text-cyan-400 font-bold">ขั้นที่ 2:</span>
           <span class="text-slate-400">ประกาศ:</span>
           <span id="pmSelAnnPreview" class="px-2.5 py-1 rounded bg-slate-950 border border-slate-700 text-slate-500 max-w-[260px] truncate">ยังไม่เลือก</span>
           <span class="text-amber-400 font-bold">+</span>
@@ -2729,11 +2741,11 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       <div class="xl:col-span-2 mech-panel rounded-2xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="mono text-[10px] px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-300 font-bold">STEP 03</span>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-300 font-bold">ขั้นที่ 3</span>
             <h3 class="font-mech font-bold text-sm text-white">ตรวจสอบคิวจับคู่และชื่อไฟล์ผลลัพธ์</h3>
             <span id="pmQueueCountBadge" class="mono text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300">0 ชุด</span>
             <span id="pmNameModeBadges" class="flex flex-wrap items-center gap-1"></span>
-            <span id="pmDupWarnBadge" class="hidden mono text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-300">พบชื่อไฟล์ซ้ำในคิว</span>
+            <span id="pmDupWarnBadge" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-300">พบชื่อไฟล์ซ้ำในคิว</span>
           </div>
           <button id="pmBtnClearQueue" type="button" class="px-2.5 py-1 rounded-lg text-[11px] bg-slate-900 hover:bg-rose-950/60 text-slate-400 hover:text-rose-300 border border-slate-700 transition">
             🗑 ล้างคิว
@@ -2766,7 +2778,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       <div class="mech-panel mech-corner rounded-2xl p-4 flex flex-col justify-between space-y-4">
         <div class="space-y-4 text-xs">
           <div class="border-b border-slate-800 pb-2 flex items-center justify-between">
-            <span class="font-mech font-bold text-cyan-300 uppercase tracking-wider">▸ ปรับแต่งชื่อไฟล์ &amp; ปลายทาง</span>
+            <span class="font-mech font-bold text-cyan-300 tracking-wide">▸ ปรับแต่งชื่อไฟล์ &amp; ปลายทาง</span>
             <button id="pmBtnResetNaming" type="button" class="text-[11px] text-slate-400 hover:text-cyan-300 underline decoration-dotted">ใช้ชื่อเดิม</button>
           </div>
 
@@ -2774,7 +2786,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
           <div class="p-3 rounded-xl bg-slate-950/85 border border-slate-800 space-y-3">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-semibold text-slate-300">กฎปรับแต่งชื่อไฟล์ผลลัพธ์</span>
-              <span id="pmNamingStatePill" class="mono text-[10px] px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">ชื่อเดิม</span>
+              <span id="pmNamingStatePill" class="text-[10px] px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300">ชื่อเดิม</span>
             </div>
 
             <label class="flex items-start justify-between gap-3 text-slate-200 cursor-pointer hover:text-white transition">
@@ -2795,7 +2807,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
 
             <!-- กล่องแสดงตัวอย่างชื่อไฟล์แบบเรียลไทม์ -->
             <div id="pmNamePreviewBox" class="px-2.5 py-2 rounded-lg bg-[#070b14] border border-slate-800 text-[11px] text-slate-400 leading-relaxed break-all">
-              ตัวอย่าง: <span class="mono text-cyan-200">01_34414_เดอะแซนด์_2570.pdf</span>
+              ตัวอย่างจริง: <span class="mono text-cyan-200">01_34414_เดอะแซนด์_2570.pdf</span>
             </div>
           </div>
 
@@ -2819,7 +2831,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
               <span id="pmOutputFolderLabel" class="mono text-[11px] text-amber-300 truncate">ยังไม่ได้เลือก</span>
             </div>
             <p id="pmFsApiNotice" class="hidden text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2">
-              เบราว์เซอร์หรือโหมดที่เปิดไม่รองรับการเขียนลงโฟลเดอร์โดยตรง ระบบสลับเป็นโหมดบันทึกเป็นไฟล์ .ZIP ให้อัตโนมัติ
+              เบราว์เซอร์หรือโหมดที่เปิดอยู่ยังไม่รองรับการบันทึกลงโฟลเดอร์โดยตรง ระบบสลับเป็นบันทึกไฟล์ .ZIP ให้อัตโนมัติแล้ว
             </p>
           </div>
 
@@ -2828,13 +2840,13 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
             <label for="pmConflictPolicy" class="block text-[11px] text-slate-400">เมื่อพบชื่อไฟล์ซ้ำ (ป้องกันเขียนทับไฟล์เดิม 100%)</label>
             <select id="pmConflictPolicy" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
               <option value="rename">เติมเลขต่อท้ายอัตโนมัติ (เช่น ชื่อไฟล์(1).pdf)</option>
-              <option value="prompt">แจ้งเตือนก่อนบันทึก (เลือกเติมเลขหรือข้ามได้)</option>
+              <option value="prompt">ถามก่อนบันทึกทุกครั้ง (เลือกเติมเลขหรือข้ามได้)</option>
             </select>
           </div>
         </div>
 
         <button id="pmBtnStartMerge" type="button" disabled
-          class="w-full py-3.5 px-4 rounded-xl font-mech font-bold text-sm tracking-wider uppercase bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.28)] disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed transition">
+          class="w-full py-3.5 px-4 rounded-xl font-mech font-bold text-sm tracking-wide bg-gradient-to-r from-emerald-400 to-cyan-400 hover:from-emerald-300 hover:to-cyan-300 text-slate-950 shadow-[0_0_20px_rgba(16,185,129,0.28)] disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 disabled:shadow-none disabled:cursor-not-allowed transition">
           ▶ เริ่มรวมไฟล์ PDF
         </button>
       </div>
@@ -2896,24 +2908,57 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
     </div>
   </section>
 
-  <!-- Modal แจ้งเตือนเมื่อพบชื่อไฟล์ซ้ำ (กรณีตั้งค่าแบบแจ้งเตือนก่อนบันทึก) -->
-  <div id="pmConflictModal" class="hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="mech-panel mech-corner rounded-2xl max-w-lg w-full p-5 space-y-4 border border-amber-500/40">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <div class="mono text-[10px] text-amber-400 uppercase font-bold">SAFE-OUT // DUPLICATE CHECK</div>
-          <h3 class="font-mech text-base font-bold text-white mt-0.5">พบชื่อไฟล์ปลายทางซ้ำกัน</h3>
+  <!-- ====================================================================== -->
+  <!-- ระบบแจ้งเตือนภาษาไทยกลางหน้าจอ (Popup Dialog ใช้งานร่วมกันทั้งแอป)      -->
+  <!-- ====================================================================== -->
+  <div id="dfPopupModal" class="hidden fixed inset-0 z-[70] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dfPopupTitle">
+    <div id="dfPopupCard" class="mech-panel mech-corner df-pop-animate rounded-2xl max-w-md w-full p-5 space-y-4 border border-cyan-500/40">
+      <div class="flex items-start gap-3">
+        <div id="dfPopupIcon" class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border bg-cyan-500/15 border-cyan-400/40 text-cyan-300">ℹ️</div>
+        <div class="min-w-0 flex-1">
+          <div id="dfPopupBadge" class="text-[11px] font-semibold text-cyan-300">แจ้งเตือนจากระบบ</div>
+          <h3 id="dfPopupTitle" class="font-mech text-base font-bold text-white mt-0.5 leading-snug">แจ้งเตือน</h3>
         </div>
-        <button id="pmModalClose" type="button" class="text-slate-400 hover:text-white text-lg leading-none">&times;</button>
+        <button id="dfPopupCloseBtn" type="button" aria-label="ปิดหน้าต่าง" class="text-slate-400 hover:text-white text-xl leading-none px-1">&times;</button>
       </div>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        ระบบป้องกันการเขียนทับไฟล์ต้นฉบับและไฟล์เดิมในโฟลเดอร์ปลายทาง พบชื่อไฟล์ที่ซ้ำกันดังนี้:
+
+      <p id="dfPopupMessage" class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line"></p>
+
+      <ul id="dfPopupList" class="hidden max-h-40 overflow-y-auto bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs text-slate-200"></ul>
+
+      <div id="dfPopupHint" class="hidden text-[11px] text-slate-300 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2.5 leading-relaxed"></div>
+
+      <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-1">
+        <button id="dfPopupCancelBtn" type="button" class="hidden px-4 py-2 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">ยกเลิก</button>
+        <button id="dfPopupOkBtn" type="button" class="px-5 py-2 rounded-xl text-xs font-mech font-bold bg-cyan-400 hover:bg-cyan-300 text-slate-950 transition">ตกลง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- แถบแจ้งเตือนย่อยมุมขวาบน (Toast Notification ภาษาไทย) -->
+  <div id="dfToastStack" class="fixed top-16 right-4 z-[65] flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- Modal แจ้งเตือนเมื่อพบชื่อไฟล์ซ้ำ (กรณีตั้งค่าแบบถามก่อนบันทึก) -->
+  <div id="pmConflictModal" class="hidden fixed inset-0 z-[65] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pmConflictTitle">
+    <div class="mech-panel mech-corner df-pop-animate rounded-2xl max-w-lg w-full p-5 space-y-4 border border-amber-500/40">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border bg-amber-500/15 border-amber-400/40 text-amber-300">⚠️</div>
+          <div>
+            <div class="text-[11px] text-amber-300 font-semibold">ตรวจสอบชื่อไฟล์ซ้ำ · ปลอดภัยไม่ทับไฟล์เดิม</div>
+            <h3 id="pmConflictTitle" class="font-mech text-base font-bold text-white mt-0.5">พบชื่อไฟล์ปลายทางซ้ำกัน</h3>
+          </div>
+        </div>
+        <button id="pmModalClose" type="button" aria-label="ปิดหน้าต่าง" class="text-slate-400 hover:text-white text-xl leading-none px-1">&times;</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+        เพื่อป้องกันไม่ให้ไฟล์ต้นฉบับหรือไฟล์เดิมถูกเขียนทับ กรุณาเลือกวิธีจัดการกับรายการที่ชื่อซ้ำต่อไปนี้:
       </p>
-      <ul id="pmConflictList" class="max-h-44 overflow-y-auto bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-1 text-xs text-amber-200 mono"></ul>
-      <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2">
-        <button id="pmModalCancel" type="button" class="px-3.5 py-2 rounded-lg text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">ยกเลิกเพื่อไปแก้ไข</button>
-        <button id="pmModalSkip" type="button" class="px-3.5 py-2 rounded-lg text-xs bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 font-semibold">ข้ามไฟล์ที่ซ้ำ</button>
-        <button id="pmModalRename" type="button" class="px-4 py-2 rounded-lg text-xs bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold">เติมเลขต่อท้ายอัตโนมัติ</button>
+      <ul id="pmConflictList" class="max-h-44 overflow-y-auto bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5 text-xs text-amber-200 mono"></ul>
+      <div class="flex flex-col sm:flex-row justify-end gap-2 pt-1">
+        <button id="pmModalCancel" type="button" class="px-3.5 py-2 rounded-xl text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">กลับไปแก้ไขเอง</button>
+        <button id="pmModalSkip" type="button" class="px-3.5 py-2 rounded-xl text-xs bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/40 font-semibold transition">ข้ามไฟล์ที่ซ้ำ</button>
+        <button id="pmModalRename" type="button" class="px-4 py-2 rounded-xl text-xs bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold transition">เติมเลขต่อท้ายอัตโนมัติ (แนะนำ)</button>
       </div>
     </div>
   </div>
@@ -2921,6 +2966,184 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
   <script>
   (function initPdfMergerModule() {
     'use strict';
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+    // =========================================================================
+    // 0. ระบบ Popup และ Toast แจ้งเตือนภาษาไทยกลางระบบ (ใช้ร่วมกันทั้ง 2 แท็บ)
+    // =========================================================================
+    const POPUP_THEMES = {
+      info: {
+        icon: 'ℹ️',
+        badge: 'แจ้งให้ทราบ',
+        badgeCls: 'text-cyan-300',
+        iconCls: 'bg-cyan-500/15 border-cyan-400/40 text-cyan-300',
+        cardBorder: 'border-cyan-500/40',
+        okCls: 'bg-cyan-400 hover:bg-cyan-300 text-slate-950'
+      },
+      success: {
+        icon: '✅',
+        badge: 'ดำเนินการเสร็จสิ้น',
+        badgeCls: 'text-emerald-300',
+        iconCls: 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300',
+        cardBorder: 'border-emerald-500/40',
+        okCls: 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'
+      },
+      warn: {
+        icon: '⚠️',
+        badge: 'โปรดตรวจสอบ',
+        badgeCls: 'text-amber-300',
+        iconCls: 'bg-amber-500/15 border-amber-400/40 text-amber-300',
+        cardBorder: 'border-amber-500/40',
+        okCls: 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+      },
+      error: {
+        icon: '❌',
+        badge: 'พบข้อผิดพลาด',
+        badgeCls: 'text-rose-300',
+        iconCls: 'bg-rose-500/15 border-rose-400/40 text-rose-300',
+        cardBorder: 'border-rose-500/40',
+        okCls: 'bg-rose-400 hover:bg-rose-300 text-slate-950'
+      }
+    };
+
+    function dfTranslateError(err) {
+      const msg = String(err && err.message ? err.message : (err || '')).trim();
+      const name = String(err && err.name ? err.name : '');
+      if (/Password|encrypt/i.test(msg) || /PasswordException/i.test(name)) {
+        return 'ไฟล์ PDF ติดรหัสผ่านหรือถูกล็อกไม่ให้แก้ไข';
+      }
+      if (/No PDF header|Failed to parse|Invalid PDF|InvalidPDF|XRef|corrupt/i.test(msg) || /InvalidPDFException/i.test(name)) {
+        return 'ไฟล์เสียหายหรือไม่ใช่ไฟล์ PDF ที่สมบูรณ์';
+      }
+      if (/NotAllowedError|SecurityError|permission/i.test(name + ' ' + msg)) {
+        return 'เบราว์เซอร์ไม่ได้รับสิทธิ์ในการบันทึกไฟล์ลงโฟลเดอร์ที่เลือก';
+      }
+      if (/QuotaExceededError/i.test(name + ' ' + msg)) {
+        return 'พื้นที่จัดเก็บข้อมูลไม่เพียงพอสำหรับการบันทึกไฟล์';
+      }
+      if (/NoModificationAllowedError|locked|busy/i.test(name + ' ' + msg)) {
+        return 'ไฟล์ปลายทางอาจกำลังเปิดใช้งานอยู่ในโปรแกรมอื่น กรุณาปิดไฟล์นั้นก่อนแล้วลองใหม่';
+      }
+      if (/Failed to fetch|NetworkError|network/i.test(msg)) {
+        return 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตเพื่อโหลดข้อมูลที่จำเป็นได้';
+      }
+      return 'ไม่สามารถดำเนินการกับไฟล์นี้ได้ กรุณาตรวจสอบว่าไฟล์ไม่เสียหายและไม่ติดรหัสผ่าน';
+    }
+
+    function dfShowPopup(options = {}) {
+      return new Promise((resolve) => {
+        const {
+          type = 'info',
+          badge,
+          title = 'แจ้งเตือน',
+          message = '',
+          items = [],
+          hint = '',
+          okText = 'ตกลง',
+          cancelText = '',
+          showCancel = false
+        } = options;
+
+        const theme = POPUP_THEMES[type] || POPUP_THEMES.info;
+        const modal = $('dfPopupModal');
+        const card = $('dfPopupCard');
+        const iconEl = $('dfPopupIcon');
+        const badgeEl = $('dfPopupBadge');
+        const titleEl = $('dfPopupTitle');
+        const msgEl = $('dfPopupMessage');
+        const listEl = $('dfPopupList');
+        const hintEl = $('dfPopupHint');
+        const okBtn = $('dfPopupOkBtn');
+        const cancelBtn = $('dfPopupCancelBtn');
+        const closeBtn = $('dfPopupCloseBtn');
+
+        card.className = `mech-panel mech-corner df-pop-animate rounded-2xl max-w-md w-full p-5 space-y-4 border ${theme.cardBorder}`;
+        iconEl.className = `w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border ${theme.iconCls}`;
+        iconEl.textContent = theme.icon;
+
+        badgeEl.className = `text-[11px] font-semibold ${theme.badgeCls}`;
+        badgeEl.textContent = badge || theme.badge;
+        titleEl.textContent = title;
+        msgEl.textContent = message;
+
+        if (Array.isArray(items) && items.length > 0) {
+          listEl.innerHTML = items.map((it) => `<li class="flex items-start gap-2"><span class="text-cyan-400">•</span><span class="min-w-0 break-words">${esc(it)}</span></li>`).join('');
+          listEl.classList.remove('hidden');
+        } else {
+          listEl.innerHTML = '';
+          listEl.classList.add('hidden');
+        }
+
+        if (hint) {
+          hintEl.textContent = hint;
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.textContent = '';
+          hintEl.classList.add('hidden');
+        }
+
+        okBtn.className = `px-5 py-2 rounded-xl text-xs font-mech font-bold transition ${theme.okCls}`;
+        okBtn.textContent = okText;
+
+        const hasCancel = showCancel || Boolean(cancelText);
+        cancelBtn.textContent = cancelText || 'ยกเลิก';
+        cancelBtn.classList.toggle('hidden', !hasCancel);
+
+        modal.classList.remove('hidden');
+        okBtn.focus();
+
+        const onKeyDown = (e) => {
+          if (e.key === 'Escape') cleanup(false);
+        };
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          document.removeEventListener('keydown', onKeyDown);
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          closeBtn.onclick = null;
+          modal.onclick = null;
+          resolve(result);
+        };
+
+        document.addEventListener('keydown', onKeyDown);
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+        closeBtn.onclick = () => cleanup(false);
+        modal.onclick = (e) => {
+          if (e.target === modal) cleanup(false);
+        };
+      });
+    }
+
+    function dfShowToast(message, type = 'info') {
+      const stack = $('dfToastStack');
+      if (!stack) return;
+      const styles = {
+        info: { icon: 'ℹ️', cls: 'bg-[#0b1322]/95 border-cyan-400/50 text-cyan-100' },
+        success: { icon: '✅', cls: 'bg-[#081a14]/95 border-emerald-400/50 text-emerald-100' },
+        warn: { icon: '⚠️', cls: 'bg-[#1c1507]/95 border-amber-400/50 text-amber-100' },
+        error: { icon: '❌', cls: 'bg-[#200a10]/95 border-rose-400/50 text-rose-100' }
+      };
+      const st = styles[type] || styles.info;
+      const el = document.createElement('div');
+      el.className = `df-toast-animate pointer-events-auto rounded-xl border px-3.5 py-2.5 shadow-xl text-xs flex items-start gap-2.5 backdrop-blur ${st.cls}`;
+      el.innerHTML = `<span class="shrink-0 leading-snug">${st.icon}</span><span class="flex-1 leading-relaxed">${esc(message)}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(16px)';
+        setTimeout(() => el.remove(), 260);
+      }, 3600);
+    }
+
+    window.dfShowPopup = dfShowPopup;
+    window.dfShowToast = dfShowToast;
+    window.dfTranslateError = dfTranslateError;
 
     // =========================================================================
     // 1. ระบบสลับแท็บ (ไม่แตะต้องตัวแปรหรือการทำงานของระบบแปลง Word เดิม)
@@ -2969,11 +3192,6 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
     let seq = 1;
     const nextId = (prefix) => `${prefix}_${Date.now()}_${seq++}`;
 
-    const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-
     function loadPrefs() {
       try {
         const raw = localStorage.getItem(PREF_KEY);
@@ -3021,11 +3239,6 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       return /\.pdf$/i.test(cleaned) ? cleaned : `${cleaned}.pdf`;
     };
 
-    /**
-     * แปลงชื่อไฟล์ผลลัพธ์ตามกฎที่ผู้ใช้เปิดไว้:
-     * 1) ตัดข้อความหน้า "_" ตัวแรก (รวมตัว "_" ออกด้วย) เช่น 01_34414_เดอะแซนด์_2570.pdf -> 34414_เดอะแซนด์_2570.pdf
-     * 2) ตัดช่องว่างทั้งหมดออก (ไม่มีวรรค)
-     */
     const resolveOutputName = (
       rawName,
       opts = { stripBeforeUnderscore: state.stripBeforeUnderscore, removeSpaces: state.removeSpaces }
@@ -3148,7 +3361,6 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       $('pmOptStripPrefix').checked = strip;
       $('pmOptNoSpace').checked = noSp;
 
-      // ป้ายสถานะในกล่องตั้งชื่อ
       const pill = $('pmNamingStatePill');
       const badgesBox = $('pmNameModeBadges');
       const activeLabels = [];
@@ -3157,17 +3369,16 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
 
       if (!activeLabels.length) {
         pill.textContent = 'ชื่อเดิม';
-        pill.className = 'mono text-[10px] px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300';
-        badgesBox.innerHTML = '<span class="mono text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300">ชื่อไฟล์เดิม</span>';
+        pill.className = 'text-[10px] px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-cyan-300';
+        badgesBox.innerHTML = '<span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300">ชื่อไฟล์เดิม</span>';
       } else {
         pill.textContent = `เปิดใช้ ${activeLabels.length} กฎ`;
-        pill.className = 'mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-300';
+        pill.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/40 text-emerald-300';
         badgesBox.innerHTML = activeLabels.map((lbl) =>
-          `<span class="mono text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">${esc(lbl)}</span>`
+          `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">${esc(lbl)}</span>`
         ).join('');
       }
 
-      // ตัวอย่างชื่อไฟล์แบบเรียลไทม์ (เลือกจากคิว -> ไฟล์บัญชี -> ตัวอย่างมาตรฐาน)
       const firstQueueAuto = state.queue.find((q) => !q.isCustomName);
       const firstAcc = state.files.find((f) => f.side === 'acc');
       const sampleRaw = firstQueueAuto
@@ -3197,10 +3408,12 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
     });
 
     $('pmBtnResetNaming').addEventListener('click', () => {
+      const wasActive = state.stripBeforeUnderscore || state.removeSpaces;
       state.stripBeforeUnderscore = false;
       state.removeSpaces = false;
       savePrefs();
       renderQueue();
+      if (wasActive) dfShowToast('รีเซ็ตชื่อไฟล์ผลลัพธ์กลับเป็นชื่อเดิมแล้ว', 'info');
     });
 
     $('pmKeywordInput').addEventListener('change', savePrefs);
@@ -3230,6 +3443,12 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       );
       if (!incoming.length) {
         showImportNotice('ไม่พบไฟล์ PDF (.pdf) ในรายการที่เลือก', true);
+        dfShowPopup({
+          type: 'warn',
+          title: 'ไม่พบไฟล์ PDF ในรายการที่เลือก',
+          message: 'โฟลเดอร์หรือไฟล์ที่คุณเลือกไม่มีไฟล์นามสกุล .pdf อยู่เลย กรุณาตรวจสอบแล้วเลือกใหม่อีกครั้งครับ',
+          okText: 'รับทราบ'
+        });
         return;
       }
 
@@ -3261,12 +3480,13 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
         state.files.sort((a, b) => a.name.localeCompare(b.name, 'th', { numeric: true }));
         const autoPicked = autoSelectSingleAnnouncement();
         renderAll();
-        showImportNotice(
-          `นำเข้าเพิ่ม ${totalAdded} ไฟล์ (ประกาศ ${addedAnn} · บัญชี ${addedAcc})`
-          + (autoPicked ? ` · เลือกประกาศ "${autoPicked}" ให้อัตโนมัติแล้ว` : '')
-        );
+        const msg = `นำเข้าไฟล์เพิ่ม ${totalAdded} ไฟล์ (ประกาศ ${addedAnn} · บัญชี ${addedAcc})`
+          + (autoPicked ? ` · เลือกประกาศ "${autoPicked}" ให้อัตโนมัติแล้ว` : '');
+        showImportNotice(msg);
+        dfShowToast(`นำเข้าไฟล์ PDF แล้ว ${totalAdded} ไฟล์ (ประกาศ ${addedAnn} · บัญชี ${addedAcc})`, 'success');
       } else {
-        showImportNotice('ไฟล์ PDF ที่เลือกอยู่ในรายการครบแล้ว', true);
+        showImportNotice('ไฟล์ PDF ที่เลือกมีอยู่ในรายการครบแล้ว', true);
+        dfShowToast('ไฟล์ PDF ที่เลือกมีอยู่ในรายการครบแล้ว', 'warn');
       }
     }
 
@@ -3311,6 +3531,10 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
 
     $('pmBtnReclassify').addEventListener('click', () => {
       savePrefs();
+      if (!state.files.length) {
+        dfShowToast('ยังไม่มีไฟล์ที่นำเข้าสำหรับคัดแยก', 'warn');
+        return;
+      }
       let annC = 0, accC = 0;
       for (const item of state.files) {
         item.side = classifyFileSide(item.name, item.path);
@@ -3320,21 +3544,36 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       state.selectedAccIds.clear();
       const autoPicked = autoSelectSingleAnnouncement();
       renderAll();
-      if (state.files.length) {
-        showImportNotice(
-          `คัดแยกฝั่งใหม่เรียบร้อย: ประกาศ ${annC} ไฟล์ · บัญชี ${accC} ไฟล์`
-          + (autoPicked ? ` (เลือก "${autoPicked}" ให้อัตโนมัติ)` : '')
-        );
-      }
+      showImportNotice(
+        `คัดแยกฝั่งใหม่เรียบร้อย: ประกาศ ${annC} ไฟล์ · บัญชี ${accC} ไฟล์`
+        + (autoPicked ? ` (เลือก "${autoPicked}" ให้อัตโนมัติ)` : '')
+      );
+      dfShowToast(`คัดแยกใหม่แล้ว: ประกาศ ${annC} ไฟล์ · บัญชี ${accC} ไฟล์`, 'info');
     });
 
-    $('pmBtnClearFiles').addEventListener('click', () => {
-      if (!state.files.length) return;
+    $('pmBtnClearFiles').addEventListener('click', async () => {
+      if (!state.files.length) {
+        dfShowToast('ยังไม่มีไฟล์นำเข้าในรายการ', 'info');
+        return;
+      }
+      const ok = await dfShowPopup({
+        type: 'warn',
+        title: 'ยืนยันการล้างรายชื่อไฟล์ที่นำเข้า',
+        message: `ต้องการล้างรายชื่อไฟล์ที่นำเข้าทั้งหมด ${state.files.length} ไฟล์ ออกจากหน้าจอใช่หรือไม่?`,
+        hint: state.queue.length
+          ? 'หมายเหตุ: ไฟล์ต้นฉบับในเครื่องไม่ถูกลบ และรายการจับคู่ที่อยู่ในคิวแล้วจะยังคงอยู่'
+          : 'หมายเหตุ: การล้างนี้ลบเฉพาะรายการบนหน้าจอเท่านั้น ไฟล์ต้นฉบับในเครื่องของคุณยังอยู่ครบ',
+        okText: 'ล้างรายชื่อไฟล์',
+        cancelText: 'ยกเลิก',
+        showCancel: true
+      });
+      if (!ok) return;
       state.files = [];
       state.selectedAnnId = null;
       state.selectedAccIds.clear();
       renderAll();
-      showImportNotice('ล้างรายการไฟล์นำเข้าทั้งหมดแล้ว (คิวจับคู่ที่เพิ่มไว้ยังคงอยู่)');
+      showImportNotice('ล้างรายการไฟล์นำเข้าทั้งหมดแล้ว');
+      dfShowToast('ล้างรายชื่อไฟล์นำเข้าเรียบร้อยแล้ว', 'info');
     });
 
     // =========================================================================
@@ -3414,7 +3653,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span class="text-xs font-medium ${checked ? 'text-white' : 'text-slate-200'} truncate" title="${esc(f.path || f.name)}">${esc(f.name)}</span>
-                    ${inQueue ? '<span class="mono text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">ในคิวแล้ว</span>' : ''}
+                    ${inQueue ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 shrink-0">ในคิวแล้ว</span>' : ''}
                   </div>
                   <div class="mono text-[10px] text-slate-500 truncate">${formatBytes(f.size)}${f.path ? ' · ' + esc(f.path) : ''}</div>
                 </div>
@@ -3444,7 +3683,6 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       const accCount = state.selectedAccIds.size;
       $('pmSelAccPreview').textContent = `${accCount} ไฟล์`;
 
-      // นับไฟล์บัญชีที่ยังไม่เข้าคิว (ตามผลการกรองช่องค้นหา)
       const queuedAccIds = getQueuedAccIdSet();
       const unqueuedAccs = getFilteredFiles('acc').filter((f) => !queuedAccIds.has(f.id));
 
@@ -3470,6 +3708,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
           if (state.selectedAnnId === f.id) state.selectedAnnId = null;
           autoSelectSingleAnnouncement();
           renderAll();
+          dfShowToast(`ย้าย "${f.name}" ไปฝั่งบัญชีแล้ว`, 'info');
         }
         return;
       }
@@ -3501,6 +3740,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
           state.selectedAccIds.delete(f.id);
           autoSelectSingleAnnouncement();
           renderAll();
+          dfShowToast(`ย้าย "${f.name}" ไปฝั่งประกาศแล้ว`, 'info');
         }
         return;
       }
@@ -3572,6 +3812,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       }
       state.selectedAccIds.clear();
       renderAll();
+      dfShowToast(`เพิ่มรายการจับคู่ลงคิวแล้ว ${accountList.length} ชุด`, 'success');
     }
 
     $('pmBtnAddMapping').addEventListener('click', () => {
@@ -3588,7 +3829,6 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       const remainingAccounts = getFilteredFiles('acc').filter((f) => !queuedAccIds.has(f.id));
       if (!remainingAccounts.length) return;
       enqueuePairs(annObj, remainingAccounts);
-      // เลื่อนลงมาที่ส่วนตรวจสอบคิวและปุ่มรวมไฟล์ให้พร้อมทำงานต่อทันที
       $('pmStep3Section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 
@@ -3678,8 +3918,8 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
             <td class="py-2.5 px-3 max-w-[240px]">
               <div class="flex items-center gap-1.5">
                 <span class="mono text-[11px] ${isTransformed ? 'text-emerald-300 font-semibold' : 'text-white'} truncate" title="${isTransformed ? 'เดิม: ' + esc(origAccOut) + ' → ใหม่: ' + esc(effectiveOut) : esc(effectiveOut)}">${esc(effectiveOut)}</span>
-                ${item.isCustomName ? '<span class="mono text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 shrink-0">กำหนดเอง</span>' : ''}
-                ${isDup ? '<span class="mono text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-300 shrink-0">ซ้ำในคิว</span>' : ''}
+                ${item.isCustomName ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 shrink-0">กำหนดเอง</span>' : ''}
+                ${isDup ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-300 shrink-0">ซ้ำในคิว</span>' : ''}
               </div>
             </td>
             <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
@@ -3745,14 +3985,29 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
         }
         state.editingQueueId = null;
         renderAll();
+        dfShowToast('บันทึกการแก้ไขรายการจับคู่แล้ว', 'success');
       }
     });
 
-    $('pmBtnClearQueue').addEventListener('click', () => {
-      if (!state.queue.length) return;
+    $('pmBtnClearQueue').addEventListener('click', async () => {
+      if (!state.queue.length) {
+        dfShowToast('ยังไม่มีรายการจับคู่ในคิว', 'info');
+        return;
+      }
+      const ok = await dfShowPopup({
+        type: 'warn',
+        title: 'ยืนยันการล้างคิวจับคู่',
+        message: `ต้องการลบรายการจับคู่ทั้งหมด ${state.queue.length} ชุด ออกจากคิวใช่หรือไม่?`,
+        hint: 'ไฟล์ต้นฉบับและรายชื่อไฟล์ที่นำเข้าไว้จะยังคงอยู่เหมือนเดิม',
+        okText: 'ล้างคิวทั้งหมด',
+        cancelText: 'ยกเลิก',
+        showCancel: true
+      });
+      if (!ok) return;
       state.queue = [];
       state.editingQueueId = null;
       renderAll();
+      dfShowToast('ล้างคิวจับคู่เรียบร้อยแล้ว', 'info');
     });
 
     $('pmBtnNewBatch').addEventListener('click', () => {
@@ -3761,6 +4016,7 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       $('pmProgressCard').classList.add('hidden');
       $('pmBtnNewBatch').classList.add('hidden');
       renderAll();
+      dfShowToast('ล้างคิวเดิมแล้ว พร้อมจับคู่ชุดใหม่ได้เลยครับ', 'info');
       $('pmStep2Section').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
@@ -3785,6 +4041,20 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
 
     $('pmOutputMode').addEventListener('change', () => {
       const isFolder = $('pmOutputMode').value === 'folder';
+      if (isFolder && !supportsDirPicker) {
+        $('pmOutputMode').value = 'zip';
+        $('pmOutputFolderBox').classList.add('hidden');
+        $('pmFsApiNotice').classList.remove('hidden');
+        dfShowPopup({
+          type: 'info',
+          title: 'สลับเป็นบันทึกไฟล์ .ZIP อัตโนมัติ',
+          message: 'เบราว์เซอร์ที่เปิดอยู่ยังไม่รองรับการบันทึกลงโฟลเดอร์โดยตรง ระบบจึงเลือกบันทึกแบบไฟล์ .ZIP ให้แทนครับ',
+          hint: 'เมื่อรวมไฟล์เสร็จ ไฟล์ PDF ทุกชุดจะถูกจัดเก็บแยกไฟล์ไว้อย่างครบถ้วนด้านในไฟล์ .ZIP',
+          okText: 'รับทราบ'
+        });
+        savePrefs();
+        return;
+      }
       $('pmOutputFolderBox').classList.toggle('hidden', !isFolder);
       savePrefs();
     });
@@ -3794,6 +4064,12 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
         $('pmOutputMode').value = 'zip';
         $('pmOutputFolderBox').classList.add('hidden');
         $('pmFsApiNotice').classList.remove('hidden');
+        await dfShowPopup({
+          type: 'info',
+          title: 'สลับเป็นบันทึกไฟล์ .ZIP อัตโนมัติ',
+          message: 'เบราว์เซอร์หรือโหมดที่เปิดอยู่ยังไม่รองรับการบันทึกลงโฟลเดอร์โดยตรง ระบบจึงสลับเป็นบันทึกแบบไฟล์ .ZIP ให้อัตโนมัติครับ',
+          okText: 'รับทราบ'
+        });
         return false;
       }
       try {
@@ -3803,12 +4079,19 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
         $('pmOutputFolderLabel').className = 'mono text-[11px] text-emerald-300 font-bold truncate';
         $('pmBtnPickOutput').innerHTML = '<span>📂 เปลี่ยนโฟลเดอร์ปลายทาง</span>';
         $('pmFsApiNotice').classList.add('hidden');
+        dfShowToast(`เลือกโฟลเดอร์ปลายทาง "${handle.name}" เรียบร้อยแล้ว`, 'success');
         return true;
       } catch (err) {
         if (err && err.name === 'AbortError') return false;
         $('pmOutputMode').value = 'zip';
         $('pmOutputFolderBox').classList.add('hidden');
         $('pmFsApiNotice').classList.remove('hidden');
+        await dfShowPopup({
+          type: 'warn',
+          title: 'ไม่สามารถเปิดเลือกโฟลเดอร์ปลายทางได้',
+          message: 'เบราว์เซอร์ไม่อนุญาตให้เข้าถึงโฟลเดอร์โดยตรงในโหมดนี้ ระบบได้สลับไปบันทึกเป็นไฟล์ .ZIP ให้เรียบร้อยแล้วครับ',
+          okText: 'รับทราบ'
+        });
         return false;
       }
     }
@@ -3845,17 +4128,23 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       return new Promise((resolve) => {
         const modal = $('pmConflictModal');
         const list = $('pmConflictList');
+        $('pmConflictTitle').textContent = `พบชื่อไฟล์ปลายทางซ้ำกัน ${conflictItems.length} รายการ`;
         list.innerHTML = conflictItems.map((c) => `<li>• ${esc(c)}</li>`).join('');
         modal.classList.remove('hidden');
 
+        const onKeyDown = (e) => {
+          if (e.key === 'Escape') cleanup('cancel');
+        };
         const cleanup = (choice) => {
           modal.classList.add('hidden');
+          document.removeEventListener('keydown', onKeyDown);
           $('pmModalRename').onclick = null;
           $('pmModalSkip').onclick = null;
           $('pmModalCancel').onclick = null;
           $('pmModalClose').onclick = null;
           resolve(choice);
         };
+        document.addEventListener('keydown', onKeyDown);
         $('pmModalRename').onclick = () => cleanup('rename');
         $('pmModalSkip').onclick = () => cleanup('skip');
         $('pmModalCancel').onclick = () => cleanup('cancel');
@@ -3867,18 +4156,16 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
     // 8. ประมวลผลการรวมไฟล์ PDF (ประกาศขึ้นก่อน + บัญชีต่อท้าย)
     // =========================================================================
     function translatePdfError(err, roleLabel, fileName) {
-      const msg = String(err && err.message ? err.message : err);
-      if (/encrypt/i.test(msg)) return `${roleLabel} "${fileName}" ติดรหัสผ่านหรือถูกป้องกันการแก้ไข`;
-      if (/No PDF header|Failed to parse|Invalid PDF/i.test(msg)) return `${roleLabel} "${fileName}" เสียหายหรือไม่ใช่ไฟล์ PDF ที่สมบูรณ์`;
-      return `ไม่สามารถอ่าน${roleLabel} "${fileName}" (${msg})`;
+      const reason = dfTranslateError(err);
+      return `${roleLabel} "${fileName}": ${reason}`;
     }
 
     function appendLogRow(index, type, outName, detail) {
       const badgeMap = {
-        ok: '<span class="mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">สำเร็จ</span>',
-        renamed: '<span class="mono text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200">สำเร็จ (กันทับ)</span>',
-        skip: '<span class="mono text-[10px] px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300">ข้าม</span>',
-        err: '<span class="mono text-[10px] px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-300">ผิดพลาด</span>'
+        ok: '<span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300">สำเร็จ</span>',
+        renamed: '<span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200">สำเร็จ (กันทับ)</span>',
+        skip: '<span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300">ข้าม</span>',
+        err: '<span class="text-[10px] px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-300">ผิดพลาด</span>'
       };
       const tr = document.createElement('tr');
       tr.className = type === 'err' ? 'bg-rose-950/20' : '';
@@ -3894,7 +4181,13 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
     $('pmBtnStartMerge').addEventListener('click', async () => {
       if (state.isMerging || !state.queue.length) return;
       if (typeof window.PDFLib === 'undefined') {
-        alert('ไม่พบไลบรารี pdf-lib กรุณาเชื่อมต่ออินเทอร์เน็ตหรือตรวจสอบสคริปต์ใน <head>');
+        await dfShowPopup({
+          type: 'error',
+          title: 'ยังไม่สามารถเริ่มรวมไฟล์ได้',
+          message: 'ระบบยังโหลดเครื่องมือรวมไฟล์ PDF ไม่สำเร็จ',
+          hint: 'กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต แล้วกดรีเฟรชหน้าเว็บใหม่อีกครั้งครับ',
+          okText: 'รับทราบ'
+        });
         return;
       }
 
@@ -3909,7 +4202,13 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
         try {
           const perm = await state.outputDirHandle.requestPermission({ mode: 'readwrite' });
           if (perm !== 'granted') {
-            alert('ไม่ได้รับสิทธิ์บันทึกไฟล์ลงโฟลเดอร์ที่เลือก');
+            await dfShowPopup({
+              type: 'warn',
+              title: 'ยังไม่ได้รับอนุญาตให้บันทึกไฟล์',
+              message: 'เบราว์เซอร์ไม่ได้รับสิทธิ์ในการเขียนไฟล์ลงโฟลเดอร์ปลายทางที่เลือก',
+              hint: 'กรุณากดปุ่ม "อนุญาต" เมื่อเบราว์เซอร์สอบถามสิทธิ์ หรือเปลี่ยนรูปแบบการบันทึกเป็นไฟล์ .ZIP แทนครับ',
+              okText: 'ตกลง'
+            });
             return;
           }
         } catch (_) {}
@@ -4043,11 +4342,15 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
 
           // 5) บันทึกผลลัพธ์
           if (outputMode === 'folder') {
-            const outHandle = await state.outputDirHandle.getFileHandle(finalName, { create: true });
-            const writable = await outHandle.createWritable();
-            await writable.write(mergedBytes);
-            await writable.close();
-            existingInDir.add(finalName.toLowerCase());
+            try {
+              const outHandle = await state.outputDirHandle.getFileHandle(finalName, { create: true });
+              const writable = await outHandle.createWritable();
+              await writable.write(mergedBytes);
+              await writable.close();
+              existingInDir.add(finalName.toLowerCase());
+            } catch (writeErr) {
+              throw new Error(`บันทึกไฟล์ "${finalName}" ไม่สำเร็จ: ${dfTranslateError(writeErr)}`);
+            }
           } else {
             zip.file(finalName, mergedBytes);
           }
@@ -4064,35 +4367,39 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
           );
         } catch (err) {
           errCount++;
-          appendLogRow(i + 1, 'err', baseName, err.message || String(err));
+          appendLogRow(i + 1, 'err', baseName, err && err.message ? err.message : dfTranslateError(err));
         }
 
         updateStats();
       }
 
+      let zipFileName = '';
+      let zipFailed = false;
       if (outputMode === 'zip' && okCount > 0) {
-        $('pmProgressMsg').textContent = 'กำลังบีบอัดไฟล์ผลลัพธ์ทั้งหมดเป็น .ZIP...';
+        $('pmProgressMsg').textContent = 'กำลังบีบอัดไฟล์ผลลัพธ์ทั้งหมดเป็นไฟล์ .ZIP...';
         try {
           const blob = await zip.generateAsync({ type: 'blob' });
           const now = new Date();
           const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = namingOpts.removeSpaces
+          zipFileName = namingOpts.removeSpaces
             ? `รวมไฟล์ประกาศบัญชี_${stamp}.zip`
             : `รวมไฟล์ ประกาศ บัญชี_${stamp}.zip`;
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = zipFileName;
           document.body.appendChild(a);
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(a.href), 5000);
         } catch (zipErr) {
-          appendLogRow('-', 'err', 'ZIP Export', `สร้างไฟล์ ZIP ไม่สำเร็จ: ${zipErr.message}`);
+          zipFailed = true;
+          appendLogRow('-', 'err', 'สร้างไฟล์ .ZIP', `ไม่สามารถบีบอัดไฟล์ .ZIP ได้: ${dfTranslateError(zipErr)}`);
         }
       }
 
       $('pmProgressPct').textContent = '100%';
       $('pmProgressBar').style.width = '100%';
-      $('pmRunDot').className = errCount > 0
+      $('pmRunDot').className = (errCount > 0 || zipFailed)
         ? 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0'
         : 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981] shrink-0';
 
@@ -4104,6 +4411,34 @@ const DIGIT_MLP_JSON = {"mu": [0.00336, 0.01077, 0.0217, 0.03241, 0.04094, 0.049
       state.isMerging = false;
       $('pmBtnStartMerge').disabled = state.queue.length === 0;
       $('pmBtnNewBatch').classList.remove('hidden');
+
+      // แสดง Popup สรุปผลภาษาไทยเข้าใจง่ายหลังรวมไฟล์เสร็จ
+      const summaryLines = [`รวมสำเร็จ: ${okCount} จากทั้งหมด ${total} ชุด`];
+      if (skipCount > 0) summaryLines.push(`ข้าม (พบชื่อซ้ำ): ${skipCount} ชุด`);
+      if (errCount > 0) summaryLines.push(`มีปัญหา / เปิดไฟล์ไม่ได้: ${errCount} ชุด`);
+
+      if (okCount === total && !zipFailed) {
+        await dfShowPopup({
+          type: 'success',
+          title: 'รวมไฟล์ PDF เสร็จสมบูรณ์',
+          message: `รวมไฟล์สำเร็จครบทั้ง ${okCount} ชุด เรียบร้อยแล้วครับ`,
+          hint: outputMode === 'folder' && state.outputDirHandle
+            ? `บันทึกไฟล์ทั้งหมดไว้ในโฟลเดอร์ "${state.outputDirHandle.name}" เรียบร้อยแล้ว`
+            : `กำลังดาวน์โหลดไฟล์ "${zipFileName}" (แยกไฟล์ PDF ทุกชุดไว้ด้านในเรียบร้อย)`,
+          okText: 'ตกลง'
+        });
+      } else {
+        await dfShowPopup({
+          type: okCount > 0 ? 'warn' : 'error',
+          title: okCount > 0 ? 'รวมไฟล์เสร็จสิ้น (มีบางรายการควรตรวจสอบ)' : 'ไม่สามารถรวมไฟล์ได้',
+          message: okCount > 0
+            ? 'ระบบดำเนินการครบทุกชุดแล้ว แต่มีบางรายการที่ถูกข้ามหรือพบปัญหาครับ'
+            : 'ไม่สามารถรวมไฟล์ในคิวได้ กรุณาตรวจสอบรายละเอียดของแต่ละไฟล์ด้านล่าง',
+          items: summaryLines,
+          hint: 'ดูสาเหตุและรายชื่อไฟล์แต่ละชุดได้ที่ตารางสรุปผลด้านล่าง',
+          okText: 'ดูรายละเอียด'
+        });
+      }
     });
 
     // ตั้งค่าเริ่มต้นให้หน้าจอและตัวอย่างชื่อไฟล์พร้อมใช้งาน
